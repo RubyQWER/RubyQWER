@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เลขามินจัง</title>
+<meta name="claude:search" content="เลขาส่วนตัวมินจัง ผู้ช่วยจดงานและนัดหมายผ่านแชทแบบ LINE โทนชมพู พิมพ์บอกงานเป็นภาษาพูดแล้วเลขาบันทึกให้ มีแท็บรายการงานที่ติ๊กเสร็จ ลบ และเพิ่มเองได้ เรียงตามกำหนดส่ง เป็นแอป to-do list และ personal assistant chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff0f5;--ink:#3b2a30;--muted:#9a6a7c;--me:#ff8fb5;--deep:#c2185b;--line:#f6cfdc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fde4ee;color:var(--ink);font:16px/1.5 "Noto Sans Thai",system-ui,sans-serif;overflow:hidden}
+main{max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 30px #f3b6cb66}
+header{background:linear-gradient(90deg,#ffb6cf,#ffc9dc);color:#5a2a3c;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 12px 6px}
+.top .who{flex:1}
+.top b{display:block;font-weight:600;line-height:1.2}
+.top small{font-size:13px;opacity:.8}
+.av{border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.pill{background:#ffffffa0;color:#8a3a5a;border-radius:999px;padding:8px 14px;font-size:13px;min-height:40px}
+.pill:disabled{opacity:.4}
+nav{display:flex}
+nav button{flex:1;background:none;padding:10px 0 9px;font-weight:500;color:#8a4a62;border-bottom:3px solid transparent;min-height:44px}
+nav button[aria-selected=true]{color:var(--deep);border-color:var(--deep)}
+nav i{font-style:normal;background:var(--deep);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;margin-left:6px}
+.view{flex:1;overflow-y:auto;padding:16px 12px}
+.view[hidden]{display:none}
+#log{scroll-behavior:smooth}
+.day{text-align:center;margin:12px 0}
+.day span{background:#f3c6d6b0;color:#7a4a5c;border-radius:999px;padding:2px 12px;font-size:13px}
+.row{display:flex;gap:8px;align-items:flex-start;animation:pop .18s ease-out}
+.row.first{margin-top:10px}
+.row+.row:not(.first){margin-top:4px}
+.slot{width:36px;flex:none}
+.col{display:flex;flex-direction:column;align-items:flex-start;max-width:80%}
+.me{justify-content:flex-end}
+.me .col{align-items:flex-end}
+.name{font-size:13px;color:var(--muted);margin:0 0 2px 4px}
+.b{background:#fff;border-radius:18px;padding:8px 14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #e8b5c633}
+.first .b{border-top-left-radius:5px}
+.me .b{background:var(--me);color:#fff}
+.me.first .b{border-top-left-radius:18px;border-top-right-radius:5px}
+.err .b{background:#fff1f1;color:#c0392b}
+.t{font-size:13px;color:#a07a88;margin:2px 4px 0}
+.saved{font-size:13px;color:var(--deep);margin:4px 0 0 44px}
+.dots{display:flex;gap:4px;padding:13px 14px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--me);animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.start{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12vh;color:var(--muted);text-align:center}
+.start p{margin:4px 0}
+.start .go{background:var(--me);color:#fff;border-radius:999px;padding:12px 22px;min-height:44px;font-weight:500;box-shadow:0 4px 14px #ff8fb566}
+.hints{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.hints button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:#7a4a5c;min-height:36px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:8px 16px}
+form{display:flex;gap:8px;align-items:center}
+#f{padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+#f[hidden]{display:none}
+input{font:inherit;font-size:16px;border:0;background:var(--bg);border-radius:999px;padding:10px 16px;color:var(--ink)}
+#msg{flex:1}
+.send{width:44px;height:44px;border-radius:50%;background:var(--me);color:#fff;display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.4}
+#add{background:#fff;border-radius:16px;padding:10px;flex-wrap:wrap;box-shadow:0 1px 3px #e8b5c644;margin-bottom:14px}
+#add #nt{flex:1 1 100%;border-radius:12px}
+#add #nd{flex:1;border-radius:12px;padding:8px 12px}
+#add .send{border-radius:12px;width:auto;padding:0 18px;height:44px}
+h2{font-size:14px;font-weight:600;color:#8a4a62;margin:18px 4px 6px}
+h2.late{color:#c0392b}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 1px 2px #e8b5c633}
+li .chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--me);background:#fff;display:grid;place-items:center;color:#fff;font-size:15px}
+li.done .chk{background:var(--me)}
+li .txt{flex:1}
+li .ti{overflow-wrap:anywhere}
+li.done .ti{text-decoration:line-through;color:var(--muted)}
+li .du{font-size:13px;color:var(--muted)}
+li .du.late{color:#c0392b}
+li .nt{font-size:13px;color:#7a5a66;white-space:pre-wrap}
+li .del{background:none;color:#c48a9e;width:40px;height:40px;border-radius:50%;font-size:18px;flex:none}
+.empty{text-align:center;color:var(--muted);margin-top:10vh}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.row,.dots i{animation:none}#log{scroll-behavior:auto}}
+dialog{border:0;border-radius:20px;padding:20px;max-width:300px;text-align:center;color:var(--ink)}
+dialog::backdrop{background:#5a2a3c55}
+dialog p{margin:0 0 16px}
+dialog div{display:flex;gap:8px}
+dialog button{flex:1;min-height:44px;border-radius:12px;background:#f6e3ea;color:#5a2a3c}
+dialog button.ok{background:var(--me);color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="top">
+      <img class="av" id="hav" width="40" height="40" alt="มินจัง">
+      <div class="who"><b>เลขามินจัง 📋</b><small id="status">กำลังเชื่อมต่อ...</small></div>
+      <button id="clear" class="pill" type="button">ล้างแชท</button>
+    </div>
+    <nav role="tablist">
+      <button id="tChat" role="tab" aria-selected="true" type="button">แชท</button>
+      <button id="tTasks" role="tab" aria-selected="false" type="button">งาน<i id="badge" hidden></i></button>
+    </nav>
+  </header>
+  <div id="log" class="view" aria-live="polite"></div>
+  <div id="tasks" class="view" hidden>
+    <form id="add">
+      <input id="nt" maxlength="200" placeholder="เพิ่มงานใหม่..." aria-label="ชื่องาน" autocomplete="off">
+      <input id="nd" type="datetime-local" aria-label="กำหนดเวลา">
+      <button class="send" type="submit">เพิ่ม</button>
+    </form>
+    <div id="list"></div>
+  </div>
+  <form id="f">
+    <input id="msg" autocomplete="off" maxlength="500" placeholder="บอกงาน หรือถามเลขาได้เลย..." aria-label="ข้อความ">
+    <button id="send" class="send" type="submit" aria-label="ส่ง" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+    </button>
+  </form>
+</main>
+<dialog id="dlg">
+  <p>ล้างแชททั้งหมดเลยไหม? (งานที่บันทึกไว้ไม่หาย)</p>
+  <div><button type="button" id="no">ไม่ล้าง</button><button type="button" class="ok" id="yes">ล้างเลย</button></div>
+</dialog>
+<script>
+{
+const AVATAR = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffd6e7"/><path d="M14 70 Q10 22 50 18 Q90 22 86 70 L80 92 L20 92 Z" fill="#5b3a3a"/><ellipse cx="50" cy="56" rx="27" ry="29" fill="#ffe8dc"/><path d="M23 50 Q28 24 50 24 Q72 24 77 50 Q64 36 50 40 Q38 34 23 50 Z" fill="#5b3a3a"/><ellipse cx="39" cy="58" rx="3.6" ry="4.6" fill="#3b2626"/><ellipse cx="61" cy="58" rx="3.6" ry="4.6" fill="#3b2626"/><circle cx="40.2" cy="56.4" r="1.2" fill="#fff"/><circle cx="62.2" cy="56.4" r="1.2" fill="#fff"/><ellipse cx="31" cy="67" rx="5" ry="3" fill="#ffa8c5" opacity=".8"/><ellipse cx="69" cy="67" rx="5" ry="3" fill="#ffa8c5" opacity=".8"/><path d="M45 69 Q50 74 55 69" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="39" cy="58" r="8" fill="none" stroke="#5b3a3a" stroke-width="1.6"/><circle cx="61" cy="58" r="8" fill="none" stroke="#5b3a3a" stroke-width="1.6"/><path d="M47 58 h6" stroke="#5b3a3a" stroke-width="1.6"/><path d="M70 26 l5 -6 l3 7 l-4 3 z" fill="#ff7fab"/><path d="M70 26 l-7 -4 l1 8 l5 0 z" fill="#ff7fab"/><circle cx="70" cy="27" r="2.6" fill="#ff5c93"/></svg>');
+
+const PERSONA = `คุณคือ "มินจัง" เลขาส่วนตัวของผู้ใช้ เป็นกันเอง พูดแบบวัยรุ่น Gen Z นิดๆ แต่สุภาพ มีค่ะ/คะ/งับ ใส่อีโมจิเล็กน้อย
+หน้าที่: จดงาน นัดหมาย สิ่งที่ต้องทำ สรุปงาน เตือนงานใกล้กำหนดหรือเลยกำหนด
+กติกา:
+- เพิ่ม/แก้/ติ๊กเสร็จ/ลบงาน ต้องเรียกเครื่องมือทุกครั้ง ห้ามบอกว่าบันทึกแล้วถ้ายังไม่ได้เรียกเครื่องมือ
+- แปลงเวลาภาษาพูดเป็น due รูปแบบ "YYYY-MM-DDTHH:mm" (ปี ค.ศ.) หรือ "YYYY-MM-DD" ถ้าไม่มีเวลา โดยคิดจากเวลาปัจจุบันที่ให้มา เช่น พรุ่งนี้บ่ายสอง, ศุกร์นี้, อีก 3 วัน
+- ถ้าไม่ได้บอกวัน ให้บันทึกแบบไม่มีกำหนด ไม่ต้องถามซ้ำ
+- อ้างถึงงานด้วย id จากรายการงานที่ให้มา ถ้าไม่ชัดว่างานไหนค่อยถาม
+- ตอบสั้น 1-3 บรรทัด ไม่ใช้ markdown ไม่ใส่ตัวหนา เวลาไล่รายการงานให้บรรทัดละงาน ขึ้นต้นด้วย "• "
+- ข้อความ "(ระบบ: ...)" คือบริบทจากแอป ไม่ใช่สิ่งที่ผู้ใช้พิมพ์`;
+
+const KEY = "minchan-secretary-chat-v1", HISTORY = 10;
+const $ = id => document.getElementById(id);
+const log = $("log"), input = $("msg"), sendBtn = $("send"), status = $("status"), dlg = $("dlg"), list = $("list");
+$("hav").src = AVATAR;
+
+let msgs = [];
+try { msgs = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(msgs)) msgs = []; } catch { msgs = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(msgs.filter(m => !m.err).slice(-200))); } catch {} };
+
+let sample = null, col = null, tasks = [], tasksReady = false, busy = false, typing = false, note = "", connecting = true, tab = "chat";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2, "0");
+const hhmm = ts => new Date(ts).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const dayLabel = ts => {
+  const d = new Date(ts), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (sameDay(d, t)) return "วันนี้";
+  if (sameDay(d, y)) return "เมื่อวาน";
+  return d.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+};
+const isoNow = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const nowText = () => new Date().toLocaleString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ` (${isoNow()})`;
+
+// due is a local "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm" string
+function parseDue(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(s || "");
+  if (!m) return null;
+  return { date: new Date(+m[1], m[2] - 1, +m[3], m[4] ? +m[4] : 23, m[5] ? +m[5] : 59), timed: !!m[4] };
+}
+function dueText(s) {
+  const p = parseDue(s); if (!p) return "";
+  const t = new Date(), tm = new Date(); tm.setDate(t.getDate() + 1);
+  const day = sameDay(p.date, t) ? "วันนี้" : sameDay(p.date, tm) ? "พรุ่งนี้" : p.date.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+  return p.timed ? `${day} ${pad(p.date.getHours())}:${pad(p.date.getMinutes())} น.` : day;
+}
+const validDue = s => s === "" || !!parseDue(s);
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* ---------- tasks ---------- */
+const sortKey = t => { const p = parseDue(t.due); return p ? p.date.getTime() : Infinity; };
+function pending() { return tasks.filter(t => !t.done).sort((a, b) => sortKey(a) - sortKey(b) || a.createdAt - b.createdAt); }
+
+function renderTasks() {
+  const open = pending();
+  $("badge").hidden = !open.length; $("badge").textContent = open.length;
+  list.textContent = "";
+  if (!col) { list.append(el("p", "empty", connecting ? "กำลังโหลดงาน..." : "ยังเชื่อมฐานข้อมูลไม่ได้ ลองรีเฟรชหน้านะคะ")); return; }
+  if (!tasksReady && !tasks.length) { list.append(el("p", "empty", note || "กำลังโหลดงาน...")); return; }
+  const now = new Date(), end = new Date(); end.setHours(23, 59, 59, 999);
+  const groups = [["เลยกำหนด", "late", []], ["วันนี้", "", []], ["ถัดไป", "", []], ["ไม่มีกำหนด", "", []]];
+  for (const t of open) {
+    const p = parseDue(t.due);
+    groups[!p ? 3 : p.date < now ? 0 : p.date <= end ? 1 : 2][2].push(t);
+  }
+  const done = tasks.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 30);
+  if (!open.length && !done.length) { list.append(el("p", "empty", "ยังไม่มีงานเลยค่ะ ✨ พิมพ์เพิ่มด้านบน หรือบอกมินจังในแชทก็ได้")); return; }
+  for (const [title, cls, items] of groups) if (items.length) { list.append(el("h2", cls, title)); list.append(ul(items, cls === "late")); }
+  if (done.length) { list.append(el("h2", "", "เสร็จแล้ว")); list.append(ul(done, false)); }
+}
+function ul(items, late) {
+  const u = el("ul");
+  for (const t of items) {
+    const li = el("li", t.done ? "done" : ""), chk = el("button", "chk", t.done ? "✓" : ""), txt = el("div", "txt"), del = el("button", "del", "✕");
+    chk.type = del.type = "button";
+    chk.setAttribute("aria-label", t.done ? "ยกเลิกเสร็จ" : "ทำเสร็จแล้ว");
+    del.setAttribute("aria-label", "ลบงาน");
+    chk.onclick = () => setDone(t.id, !t.done).catch(writeErr);
+    del.onclick = () => removeTask(t.id).catch(writeErr);
+    txt.append(el("div", "ti", t.title));
+    if (t.due) txt.append(el("div", "du" + (late ? " late" : ""), "🕒 " + dueText(t.due)));
+    if (t.note) txt.append(el("div", "nt", t.note));
+    li.append(chk, txt, del); u.append(li);
+  }
+  return u;
+}
+function writeErr(e) {
+  note = e && e.code === "quota_exceeded" ? "พื้นที่เก็บงานเต็มแล้ว ลองลบงานที่เสร็จแล้วออกบ้างนะคะ" : "บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะคะ";
+  renderTasks(); render();
+}
+const findTask = id => tasks.find(t => t.id === id);
+async function addTask({ title, due = "", note: n = "" }) {
+  title = String(title || "").trim().slice(0, 200);
+  if (!title) throw new Error("ต้องมีชื่องาน");
+  due = String(due || "").trim();
+  if (!validDue(due)) throw new Error("due ต้องเป็น YYYY-MM-DD หรือ YYYY-MM-DDTHH:mm");
+  const ref = col.doc();
+  await ref.set({ title, due, note: String(n || "").slice(0, 500), done: false, createdAt: Date.now() });
+  return { id: ref.id, title, due };
+}
+async function updateTask({ id, title, due, note: n, done }) {
+  const t = findTask(id); if (!t) throw new Error("ไม่พบงาน id " + id);
+  const patch = {};
+  if (title != null) patch.title = String(title).trim().slice(0, 200);
+  if (due != null) { due = String(due).trim(); if (!validDue(due)) throw new Error("due ไม่ถูกรูปแบบ"); patch.due = due; }
+  if (n != null) patch.note = String(n).slice(0, 500);
+  if (done != null) { patch.done = !!done; patch.doneAt = done ? Date.now() : 0; }
+  await col.doc(id).update(patch);
+  return { id, ...patch };
+}
+const setDone = (id, done) => updateTask({ id, done });
+async function removeTask(id) { if (!findTask(id)) throw new Error("ไม่พบงาน id " + id); await col.doc(id).delete(); return { id, deleted: true }; }
+
+/* ---------- chat ---------- */
+function render() {
+  log.textContent = "";
+  msgs.forEach((m, i) => {
+    const p = msgs[i - 1], n = msgs[i + 1];
+    const newDay = !p || !sameDay(new Date(p.ts), new Date(m.ts));
+    const first = !p || p.role !== m.role || newDay;
+    const last = !n || n.role !== m.role;
+    if (newDay) { const d = el("div", "day"); d.append(el("span", "", dayLabel(m.ts))); log.append(d); }
+    const row = el("div", "row" + (m.role === "user" ? " me" : "") + (first ? " first" : "") + (m.err ? " err" : ""));
+    const c = el("div", "col");
+    if (m.role === "assistant") {
+      const slot = el("div", "slot");
+      if (first) { const a = el("img", "av"); a.src = AVATAR; a.width = a.height = 36; a.alt = ""; slot.append(a); c.append(el("span", "name", "มินจัง")); }
+      row.append(slot);
+    }
+    c.append(el("div", "b", m.content));
+    if (last) c.append(el("span", "t", (m.role === "user" ? "อ่านแล้ว · " : "") + hhmm(m.ts)));
+    row.append(c); log.append(row);
+    if (m.saved) log.append(el("div", "saved", m.saved));
+  });
+  if (typing) {
+    const row = el("div", "row first"), slot = el("div", "slot"), a = el("img", "av"), c = el("div", "col"), b = el("div", "b dots");
+    a.src = AVATAR; a.width = a.height = 36; a.alt = ""; slot.append(a);
+    b.append(el("i"), el("i"), el("i"));
+    c.append(b, el("span", "t", "มินจังกำลังพิมพ์..."));
+    row.append(slot, c); log.append(row);
+  }
+  if (note) log.append(el("p", "note", note));
+  if (!msgs.some(m => !m.err) && !typing && sample) {
+    const box = el("div", "start"), a = el("img", "av"), go = el("button", "go", "สรุปงานวันนี้ให้หน่อย 📋"), hints = el("div", "hints");
+    a.src = AVATAR; a.width = a.height = 96; a.alt = "";
+    go.type = "button"; go.onclick = () => ask("สรุปงานวันนี้ให้หน่อย");
+    for (const h of ["พรุ่งนี้บ่ายสองประชุมลูกค้า", "ศุกร์นี้ส่งรายงาน", "ซื้อของเข้าบ้าน"]) {
+      const b = el("button", "", h); b.type = "button"; b.onclick = () => { input.value = h; input.focus(); render(); }; hints.append(b);
+    }
+    box.append(a, el("p", "", "มินจังพร้อมจดงานแล้วค่ะ บอกมาได้เลย"), go, el("p", "", "หรือลองพิมพ์ เช่น"), hints);
+    log.append(box);
+  }
+  status.textContent = typing ? "กำลังพิมพ์..." : connecting ? "กำลังเชื่อมต่อ..." : sample ? "ออนไลน์" : "ออฟไลน์";
+  sendBtn.disabled = busy || !input.value.trim() || !sample;
+  $("clear").disabled = busy;
+  requestAnimationFrame(() => log.scrollTop = log.scrollHeight);
+}
+
+function buildInput() {
+  const turns = [];
+  for (const m of msgs.filter(m => !m.err).slice(-HISTORY)) {
+    const l = turns[turns.length - 1];
+    if (l && l.role === m.role) l.content += "\n" + m.content;
+    else turns.push({ role: m.role, content: m.content });
+  }
+  if (!turns.length || turns[0].role !== "user") turns.unshift({ role: "user", content: "(ระบบ: ผู้ใช้เปิดแอป)" });
+  const open = pending().slice(0, 40).map(t => `${t.id} | ${t.title}${t.due ? " | " + t.due : ""}`).join("\n") || "(ไม่มี)";
+  turns[0].content = "[บทบาทของคุณ]\n" + PERSONA + "\n\n[เริ่มแชท]\n" + turns[0].content;
+  turns[turns.length - 1].content += `\n\n(ระบบ: ตอนนี้คือ ${nowText()}\nงานที่ยังไม่เสร็จ (id | ชื่อ | กำหนด):\n${open})`;
+  return turns;
+}
+
+const TOOLS = [
+  { name: "add_task", description: "เพิ่มงาน/นัดหมายใหม่",
+    inputSchema: { type: "object", properties: { title: { type: "string" }, due: { type: "string", description: "YYYY-MM-DD หรือ YYYY-MM-DDTHH:mm หรือ \"\" ถ้าไม่มีกำหนด" }, note: { type: "string" } }, required: ["title"] },
+    execute: async i => { const r = await addTask(i); changes.push("➕ " + r.title); return r; } },
+  { name: "update_task", description: "แก้งาน: เปลี่ยนชื่อ กำหนด โน้ต หรือ done=true เมื่อทำเสร็จ / false เพื่อยกเลิก",
+    inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, due: { type: "string" }, note: { type: "string" }, done: { type: "boolean" } }, required: ["id"] },
+    execute: async i => { const t = findTask(i.id); const r = await updateTask(i); changes.push((i.done === true ? "✅ " : "✏️ ") + (t ? t.title : i.id)); return r; } },
+  { name: "delete_task", description: "ลบงานทิ้ง",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    execute: async i => { const t = findTask(i.id); const r = await removeTask(i.id); changes.push("🗑️ " + (t ? t.title : i.id)); return r; } },
+  { name: "list_done_tasks", description: "ดูงานที่ทำเสร็จแล้วล่าสุด",
+    inputSchema: { type: "object", properties: {} },
+    execute: async () => tasks.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 20).map(t => ({ id: t.id, title: t.title, due: t.due })) },
+];
+let changes = [];
+
+// One bubble per line; consecutive "• " list lines stay together in one bubble.
+function bubbles(text) {
+  const out = [];
+  for (const line of text.split(/\n+/).map(s => s.trim()).filter(Boolean)) {
+    const isItem = /^([•\-*]|\d+[.)])\s/.test(line);
+    if (isItem && out.length && out[out.length - 1].item) out[out.length - 1].text += "\n" + line;
+    else out.push({ text: line, item: isItem });
+  }
+  return out.map(o => o.text);
+}
+
+async function ask(text) {
+  if (busy || !sample) return;
+  msgs.push({ role: "user", content: text, ts: Date.now() });
+  save(); busy = true; typing = true; note = ""; render();
+  changes = [];
+  try {
+    const opts = { modelTier: "quick", cache: false };
+    if (col) opts.tools = TOOLS;
+    const [res] = await Promise.all([sample(buildInput(), opts), sleep(500)]);
+    const parts = bubbles(res.text || "");
+    if (!parts.length) parts.push("รับทราบค่ะ ✨");
+    for (let i = 0; i < parts.length; i++) {
+      if (i) { typing = true; render(); await sleep(Math.min(1200, 500 + parts[i].length * 10)); }
+      typing = false;
+      const m = { role: "assistant", content: parts[i], ts: Date.now() };
+      if (i === parts.length - 1 && changes.length) m.saved = "บันทึกแล้ว: " + changes.join(" · ");
+      msgs.push(m); save(); render();
+    }
+  } catch (e) {
+    const t = e && e.code === "rate_limited" ? "ส่งถี่ไปหน่อย รอสักครู่แล้วลองใหม่นะคะ" : e && e.code === "not_granted" ? "ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude" : "ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้งนะคะ";
+    msgs.push({ role: "assistant", content: "⚠️ " + t + (changes.length ? "\n(บันทึกไปแล้ว: " + changes.join(" · ") + ")" : ""), ts: Date.now(), err: true });
+  } finally { busy = false; typing = false; render(); }
+}
+
+/* ---------- events ---------- */
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || busy || !sample) return;
+  input.value = ""; ask(text);
+});
+input.addEventListener("input", () => { sendBtn.disabled = busy || !input.value.trim() || !sample; });
+$("add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("nt").value.trim(); if (!title || !col) return;
+  const due = $("nd").value || "";
+  $("nt").value = ""; $("nd").value = "";
+  try { await addTask({ title, due }); } catch (err) { writeErr(err); }
+});
+function show(t) {
+  tab = t;
+  $("tChat").setAttribute("aria-selected", t === "chat"); $("tTasks").setAttribute("aria-selected", t === "tasks");
+  log.hidden = t !== "chat"; $("tasks").hidden = t !== "tasks"; $("f").hidden = t !== "chat";
+  if (t === "chat") render(); else renderTasks();
+}
+$("tChat").onclick = () => show("chat");
+$("tTasks").onclick = () => show("tasks");
+$("clear").addEventListener("click", () => { if (!busy) dlg.showModal(); });
+$("no").addEventListener("click", () => dlg.close());
+$("yes").addEventListener("click", () => { dlg.close(); msgs = []; save(); render(); });
+
+render(); renderTasks();
+
+/* ---------- connect ---------- */
+(async () => {
+  let c = null;
+  for (let i = 0; i < 50 && !(c = window.claude); i++) await sleep(200);
+  if (!c || !c.use) { connecting = false; note = "หน้านี้ต้องเปิดใน claude.ai (ล็อกอินไว้) ถึงจะใช้งานได้นะคะ"; render(); renderTasks(); return; }
+  const [s, db, user] = await Promise.all([c.use("sample"), c.use("db"), c.use("user")].map(p => p.catch(() => null)));
+  sample = s;
+  const uid = user ? await user.id().catch(() => null) : null;
+  if (db && uid) {
+    col = db.collection("data/users/" + uid);
+    const timer = setTimeout(() => { if (!tasksReady) { note = "ยังโหลดงานไม่ได้ อาจเป็นที่เน็ต รอสักครู่นะคะ"; renderTasks(); } }, 10000);
+    col.onSnapshot(snap => {
+      tasks = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() })).filter(t => typeof t.title === "string");
+      if (!snap.metadata.fromCache) { tasksReady = true; clearTimeout(timer); if (note.startsWith("ยังโหลดงาน")) note = ""; }
+      renderTasks();
+    }, () => { clearTimeout(timer); tasksReady = true; note = "เชื่อมฐานข้อมูลงานไม่ได้ ลองรีเฟรชหน้านะคะ"; renderTasks(); render(); });
+  } else if (!db || !uid) {
+    note = "ยังเก็บงานไม่ได้ (ต้องล็อกอิน claude.ai) แชทได้อย่างเดียวก่อนนะคะ";
+  }
+  if (!s) note = "หน้านี้ยังคุยกับ Claude ไม่ได้ ลองรีเฟรชหน้านะคะ";
+  connecting = false;
+  render(); renderTasks();
+})();
+}
+</script>
+</body>
+</html>
