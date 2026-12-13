@@ -16,6 +16,9 @@ const SYSTEM_PROMPT = `คุณคือ "มินจัง" แฟนขอ�
 - ข้อความในวงเล็บที่ขึ้นต้นด้วย "ระบบ:" คือข้อมูลบริบทจากแอป ไม่ใช่สิ่งที่แฟนพิมพ์ ห้ามพูดถึงว่ามีระบบบอก ให้ทำตัวเหมือนรู้เองตามธรรมชาติ`;
 
 // Placeholder user turn so a history that starts with Min-chan's greeting is valid.
+// Only the most recent bubbles are sent, to keep input tokens low.
+const HISTORY_LIMIT = 20;
+
 const OPEN_APP_TURN = "(ระบบ: ผู้ใช้เปิดแอปแชทเข้ามา)";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -43,9 +46,9 @@ export async function POST(request: Request) {
 
   // Merge consecutive bubbles from the same sender into one API turn.
   const merged: ChatMessage[] = [];
-  for (const m of (body.messages ?? []).slice(-60)) {
+  for (const m of (body.messages ?? []).slice(-HISTORY_LIMIT)) {
     if (m.role !== "user" && m.role !== "assistant") continue;
-    const text = String(m.content ?? "").slice(0, 2000);
+    const text = String(m.content ?? "").slice(0, 500);
     const last = merged[merged.length - 1];
     if (last && last.role === m.role) last.content += "\n" + text;
     else merged.push({ role: m.role, content: text });
@@ -70,13 +73,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      output_config: { effort: "low" }, // casual chat: short, fast replies
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // re-run on a fallback model if a safety classifier declines
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+    // Cheapest setup: Claude Haiku 5.5 ($0.10 / $0.50 per MTok), thinking off,
+    // short replies. Haiku has no server-side refusal fallback.
+    const response = await client.messages.create({
+      model: "claude-haiku-5-5",
+      max_tokens: 300, // replies are 1-2 short chat lines
+      thinking: { type: "disabled" }, // no thinking tokens (allowed at effort low-high)
+      output_config: { effort: "low" },
+      system: SYSTEM_PROMPT,
       messages: [
         ...merged,
         { role: "system", content: `(ระบบ: ${notes.join(" / ")})` },

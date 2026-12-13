@@ -27,5 +27,5 @@ key ถูกอ่านเฉพาะฝั่ง server (`app/api/chat/route
 ## โครงสร้าง
 
 - `app/page.tsx` — หน้าแชท (บับเบิล, กำลังพิมพ์..., ล้างแชท, เก็บประวัติใน localStorage)
-- `app/api/chat/route.ts` — เรียก Claude พร้อม system prompt, เวลาปัจจุบัน และแจ้งเมื่อผู้ใช้หายไปเกิน 3 ชม.
+- `app/api/chat/route.ts` — เรียก Claude Haiku 5.5 (รุ่นถูกสุด ปิด thinking ส่งประวัติแค่ 20 ข้อความล่าสุด) พร้อม system prompt, เวลาปัจจุบัน และแจ้งเมื่อผู้ใช้หายไปเกิน 3 ชม.
 - `public/minchan.svg` — รูปโปรไฟล์ (เปลี่ยนเป็นรูปอื่นได้)

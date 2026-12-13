@@ -281,7 +281,7 @@ export default function Home() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="พิมพ์ข้อความ..."
-          maxLength={1000}
+          maxLength={500}
           className="min-w-0 flex-1 rounded-full bg-[#fff0f5] px-4 py-2.5 text-[16px] outline-none ring-[#ffb6cf] focus:ring-2"
         />
         <button
