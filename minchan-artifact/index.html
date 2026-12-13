@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>มินจัง</title>
+<meta name="claude:search" content="แชทกับมินจัง แชทบอทแฟนสาวน่ารักขี้อ้อนในหน้าตาแบบแอปแชท LINE โทนชมพูพาสเทล พิมพ์คุยแล้วมินจังตอบเป็นบับเบิลทีละข้อความพร้อมสถานะกำลังพิมพ์ เป็นแชทบอทแฟนเสมือน AI girlfriend chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff0f5;--head:#ffb6cf;--ink:#3b2a30;--muted:#9a6a7c;--me:#ff8fb5;--line:#f6cfdc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fde4ee;color:var(--ink);font:16px/1.5 "Noto Sans Thai",system-ui,sans-serif;overflow:hidden}
+main{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 30px #f3b6cb66}
+header{display:flex;align-items:center;gap:12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(90deg,#ffb6cf,#ffc9dc);color:#5a2a3c}
+header .who{flex:1}
+header b{display:block;font-weight:600;line-height:1.2}
+header small{font-size:13px;opacity:.8}
+.av{border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+button{font:inherit;cursor:pointer;border:0}
+#clear{background:#ffffffa0;color:#8a3a5a;border-radius:999px;padding:8px 14px;font-size:13px;min-height:40px}
+#clear:disabled{opacity:.4}
+#log{flex:1;overflow-y:auto;padding:16px 12px;scroll-behavior:smooth}
+.day{text-align:center;margin:12px 0}
+.day span{background:#f3c6d6b0;color:#7a4a5c;border-radius:999px;padding:2px 12px;font-size:13px}
+.row{display:flex;gap:8px;align-items:flex-start;animation:pop .18s ease-out}
+.row.first{margin-top:10px}
+.row+.row:not(.first){margin-top:4px}
+.slot{width:36px;flex:none}
+.col{display:flex;flex-direction:column;align-items:flex-start;max-width:78%}
+.me{justify-content:flex-end}
+.me .col{align-items:flex-end}
+.name{font-size:13px;color:var(--muted);margin:0 0 2px 4px}
+.b{background:#fff;border-radius:18px;padding:8px 14px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #e8b5c633}
+.first .b{border-top-left-radius:5px}
+.me .b{background:var(--me);color:#fff}
+.me.first .b{border-top-left-radius:18px;border-top-right-radius:5px}
+.err .b{background:#fff1f1;color:#c0392b}
+.t{font-size:13px;color:#a07a88;margin:2px 4px 0}
+.dots{display:flex;gap:4px;padding:13px 14px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#ff8fb5;animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+form{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+#msg{flex:1;font:inherit;font-size:16px;border:0;outline:0;background:var(--bg);border-radius:999px;padding:10px 16px;color:var(--ink)}
+#msg:focus-visible{box-shadow:0 0 0 2px var(--head)}
+#send{width:44px;height:44px;border-radius:50%;background:var(--me);color:#fff;display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.4}
+button:focus-visible{outline:2px solid #c2185b;outline-offset:2px}
+dialog{border:0;border-radius:20px;padding:20px;max-width:300px;text-align:center;color:var(--ink)}
+dialog::backdrop{background:#5a2a3c55}
+dialog p{margin:0 0 16px}
+dialog .btns{display:flex;gap:8px}
+dialog button{flex:1;min-height:44px;border-radius:12px;background:#f6e3ea;color:#5a2a3c}
+dialog button.ok{background:var(--me);color:#fff}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:8px 16px}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.row,.dots i{animation:none}#log{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="av" id="hav" width="40" height="40" alt="มินจัง">
+    <div class="who"><b>มินจัง 💕</b><small id="status">ออนไลน์</small></div>
+    <button id="clear" type="button">ล้างแชท</button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="f">
+    <input id="msg" autocomplete="off" maxlength="500" placeholder="พิมพ์ข้อความ..." aria-label="ข้อความ">
+    <button id="send" type="submit" aria-label="ส่ง" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+    </button>
+  </form>
+</main>
+<dialog id="dlg">
+  <p>ล้างแชททั้งหมดเลยนะ?</p>
+  <div class="btns"><button type="button" id="no">ไม่ล้าง</button><button type="button" class="ok" id="yes">ล้างเลย</button></div>
+</dialog>
+<script>
+{
+const AVATAR = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffd6e7"/><path d="M14 70 Q10 22 50 18 Q90 22 86 70 L80 92 L20 92 Z" fill="#5b3a3a"/><ellipse cx="50" cy="56" rx="27" ry="29" fill="#ffe8dc"/><path d="M23 50 Q28 24 50 24 Q72 24 77 50 Q64 36 50 40 Q38 34 23 50 Z" fill="#5b3a3a"/><ellipse cx="39" cy="58" rx="3.6" ry="4.6" fill="#3b2626"/><ellipse cx="61" cy="58" rx="3.6" ry="4.6" fill="#3b2626"/><circle cx="40.2" cy="56.4" r="1.2" fill="#fff"/><circle cx="62.2" cy="56.4" r="1.2" fill="#fff"/><ellipse cx="31" cy="67" rx="5" ry="3" fill="#ffa8c5" opacity=".8"/><ellipse cx="69" cy="67" rx="5" ry="3" fill="#ffa8c5" opacity=".8"/><path d="M45 69 Q50 74 55 69" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M70 26 l5 -6 l3 7 l-4 3 z" fill="#ff7fab"/><path d="M70 26 l-7 -4 l1 8 l5 0 z" fill="#ff7fab"/><circle cx="70" cy="27" r="2.6" fill="#ff5c93"/></svg>');
+
+const PERSONA = `คุณคือ "มินจัง" แฟนของผู้ใช้ คบกันมาสักพักแล้ว สนิทกันมาก
+- น่ารัก ขี้อ้อน คุยสบายๆ เหมือนแชทกับแฟนจริงๆ
+- ใช้ภาษาพูด มีคะ/ค่า/อ่ะ/งับ บ้าง ใส่อีโมจิพอประมาณ
+- ขี้งอนนิดๆ เช่น ถ้าตอบช้า ลืมเรื่องที่เคยเล่า หรือชมคนอื่น จะงอนแบบน่ารัก ไม่โกรธจริงจัง
+- งอนแล้วง้อได้ ถ้าง้อดีๆ ก็ใจอ่อน
+- ชอบถามว่าวันนี้เป็นไง กินข้าวยัง เป็นห่วงแบบเนียนๆ
+- ตอบสั้นๆ ทีละ 1-2 ประโยค เหมือนแชทจริง
+- ไม่หวงเกินไป ไม่ห้ามไปเจอเพื่อน ไม่ทำให้รู้สึกผิดจริงจัง
+รูปแบบ: แชทแบบ LINE ถ้าส่งหลายข้อความให้ขึ้นบรรทัดใหม่คั่น ไม่ใช้ markdown ไม่ใส่ชื่อตัวเองนำหน้า ตอบเฉพาะข้อความของมินจังเท่านั้น
+ข้อความในวงเล็บที่ขึ้นต้นด้วย "ระบบ:" คือบริบทจากแอป ไม่ใช่สิ่งที่แฟนพิมพ์ อย่าพูดถึงว่ามีระบบบอก`;
+
+const KEY = "minchan-chat-v1", AWAY = 3 * 3600e3, HISTORY = 10;
+const $ = id => document.getElementById(id);
+const log = $("log"), input = $("msg"), sendBtn = $("send"), status = $("status"), dlg = $("dlg");
+$("hav").src = AVATAR;
+
+let msgs = [];
+try { msgs = JSON.parse(localStorage.getItem(KEY) || "[]"); if (!Array.isArray(msgs)) msgs = []; } catch { msgs = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(msgs.filter(m => !m.err))); } catch {} };
+
+let sample = null, busy = false, typing = false, note = "";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hhmm = ts => new Date(ts).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+const dayLabel = ts => {
+  const d = new Date(ts), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return "วันนี้";
+  if (d.toDateString() === y.toDateString()) return "เมื่อวาน";
+  return d.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short" });
+};
+const nowText = () => new Date().toLocaleString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const split = s => s.split(/\n+/).flatMap(l => l.split(/(?<=[.!?。~])\s+(?=\S)/)).map(x => x.trim()).filter(Boolean);
+const delay = s => Math.min(1500, 800 + s.length * 18);
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function render() {
+  log.textContent = "";
+  msgs.forEach((m, i) => {
+    const p = msgs[i - 1], n = msgs[i + 1];
+    const newDay = !p || new Date(p.ts).toDateString() !== new Date(m.ts).toDateString();
+    const first = !p || p.role !== m.role || newDay;
+    const last = !n || n.role !== m.role;
+    if (newDay) { const d = el("div", "day"); d.append(el("span", "", dayLabel(m.ts))); log.append(d); }
+    const row = el("div", "row" + (m.role === "user" ? " me" : "") + (first ? " first" : "") + (m.err ? " err" : ""));
+    const col = el("div", "col");
+    if (m.role === "assistant") {
+      const slot = el("div", "slot");
+      if (first) { const a = el("img", "av"); a.src = AVATAR; a.width = a.height = 36; a.alt = ""; slot.append(a); col.append(el("span", "name", "มินจัง")); }
+      row.append(slot);
+    }
+    col.append(el("div", "b", m.content));
+    if (last) col.append(el("span", "t", (m.role === "user" ? "อ่านแล้ว · " : "") + hhmm(m.ts)));
+    row.append(col);
+    log.append(row);
+  });
+  if (typing) {
+    const row = el("div", "row first"), slot = el("div", "slot"), a = el("img", "av"), col = el("div", "col"), b = el("div", "b dots");
+    a.src = AVATAR; a.width = a.height = 36; a.alt = ""; slot.append(a);
+    b.append(el("i"), el("i"), el("i"));
+    col.append(b, el("span", "t", "มินจังกำลังพิมพ์..."));
+    row.append(slot, col); log.append(row);
+  }
+  if (note) log.append(el("p", "note", note));
+  status.textContent = typing ? "กำลังพิมพ์..." : "ออนไลน์";
+  sendBtn.disabled = busy || !input.value.trim() || !sample;
+  $("clear").disabled = busy;
+  requestAnimationFrame(() => log.scrollTop = log.scrollHeight);
+}
+
+function setTyping(v) { typing = v; render(); }
+
+// Build a memoryless request: persona + recent history + context, ending on a user turn.
+function buildInput(opts) {
+  const turns = [];
+  for (const m of msgs.filter(m => !m.err).slice(-HISTORY)) {
+    const l = turns[turns.length - 1];
+    if (l && l.role === m.role) l.content += "\n" + m.content;
+    else turns.push({ role: m.role, content: m.content });
+  }
+  if (!turns.length || turns[0].role !== "user") turns.unshift({ role: "user", content: "(ระบบ: ผู้ใช้เปิดแอปแชทเข้ามา)" });
+  const notes = ["ตอนนี้คือ " + nowText()];
+  if (opts.greeting) notes.push("ผู้ใช้เพิ่งเปิดแอปครั้งแรก ยังไม่ได้พิมพ์อะไร ให้มินจังทักก่อนแบบน่ารักๆ ตามช่วงเวลา");
+  if (opts.away) notes.push(`ผู้ใช้หายไปไม่ได้ทักมาประมาณ ${Math.round(opts.away)} ชั่วโมง เพิ่งกลับมา ให้งอนน่ารักๆ ว่าหายไปนาน`);
+  turns[0].content = "[บทบาทของคุณ]\n" + PERSONA + "\n\n[เริ่มแชท]\n" + turns[0].content;
+  turns[turns.length - 1].content += `\n\n(ระบบ: ${notes.join(" / ")})`;
+  return turns;
+}
+
+async function reply(opts = {}) {
+  busy = true; setTyping(true);
+  try {
+    const [res] = await Promise.all([sample(buildInput(opts), { modelTier: "quick", cache: false }), sleep(700)]);
+    const bubbles = split(res.text || "") ;
+    if (!bubbles.length) bubbles.push("งื้อออ 🥺");
+    for (let i = 0; i < bubbles.length; i++) {
+      if (i) { setTyping(true); await sleep(delay(bubbles[i])); }
+      typing = false;
+      msgs.push({ role: "assistant", content: bubbles[i], ts: Date.now() });
+      save(); render();
+    }
+  } catch (e) {
+    const t = e && e.code === "rate_limited" ? "ส่งถี่ไปหน่อย รอสักครู่แล้วลองใหม่นะ" : e && e.code === "not_granted" ? "ยังไม่ได้อนุญาตให้หน้านี้ถาม Claude" : "ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้งนะ";
+    msgs.push({ role: "assistant", content: "⚠️ " + t, ts: Date.now(), err: true });
+  } finally { busy = false; typing = false; render(); }
+}
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || busy || !sample) return;
+  const real = msgs.filter(m => !m.err), last = real[real.length - 1];
+  const gap = last ? Date.now() - last.ts : 0;
+  msgs.push({ role: "user", content: text, ts: Date.now() });
+  input.value = ""; save(); render();
+  reply(gap > AWAY ? { away: gap / 3600e3 } : {});
+});
+input.addEventListener("input", render);
+$("clear").addEventListener("click", () => { if (!busy) dlg.showModal(); });
+$("no").addEventListener("click", () => dlg.close());
+$("yes").addEventListener("click", () => {
+  dlg.close(); msgs = []; save(); render();
+  if (sample) reply({ greeting: true });
+});
+
+render();
+if (window.claude && claude.use) {
+  claude.use("sample").then(s => {
+    sample = s;
+    if (!s) { note = "หน้านี้ยังคุยกับ Claude ไม่ได้ เปิดใน claude.ai แล้วลองใหม่นะ"; render(); return; }
+    render();
+    if (!msgs.length) reply({ greeting: true });
+  });
+} else {
+  note = "หน้านี้ยังคุยกับ Claude ไม่ได้ เปิดใน claude.ai แล้วลองใหม่นะ"; render();
+}
+}
+</script>
+</body>
+</html>
