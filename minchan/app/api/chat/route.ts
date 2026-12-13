@@ -17,7 +17,7 @@ const SYSTEM_PROMPT = `คุณคือ "มินจัง" แฟนขอ�
 
 // Placeholder user turn so a history that starts with Min-chan's greeting is valid.
 // Only the most recent bubbles are sent, to keep input tokens low.
-const HISTORY_LIMIT = 20;
+const HISTORY_LIMIT = 10;
 
 const OPEN_APP_TURN = "(ระบบ: ผู้ใช้เปิดแอปแชทเข้ามา)";
 
